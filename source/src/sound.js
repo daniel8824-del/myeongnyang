@@ -7,7 +7,7 @@ const LEAD = [0, 1, 2, 4, 5]; // 북을 울리는 배: 대장선, 안위, 김응
 const BEAT = Array.from({ length: 7 }, (_, m) => [[0, 1], [0.6, 0.7], [1.2, 0.85], [1.5, 0.6], [1.8, 0.75]].map(([b, v]) => [0.4 + m * 2.4 + b, v])).flat();
 const cue = (at, by) => (a, b, s) => at.flatMap(([l, v]) => by.map((i, j) => [s.t0 + l + j * 0.012, i, v])).filter(([t]) => t >= a && t < b).map(([t, i, v]) => { const p = BT.pose(i, t); return { t, i, v, x: p.x, y: p.y }; });
 // 노가 물에 드는 때: 그려진 노(fleet.js 의 sin(uT*2.3+배*0.7))가 물에 닿는 순간. u 는 그림 시계와 장면 시계의 차이
-const oars = (a, b, s, u) => { const o = [], c = (t, i) => Math.floor((2.3 * (t + u) + 0.7 * i) / TAU - 0.25); for (let i = 0; i < BT.N; i++) for (let n = c(a, i) + 1, m = c(b, i); n <= m; n++) { const t = clamp(((n + 0.25) * TAU - 0.7 * i) / 2.3 - u, a, b), p = BT.pose(i, t); if (!p || p.act === 0 || p.br > 0) continue; const { x, y } = p, q = BT.pose(i, t + 0.1); if (q && Math.hypot(q.x - x, q.y - y) > 0.15) o.push({ t, i, x, y }); } return o; };
+const oars = (a, b, s, u) => { const o = [], c = (t, i) => Math.floor((2.3 * (t + u) + 0.7 * i) / TAU - 0.25); for (let i = 0; i < BT.N; i++) for (let n = c(a, i) + 1, m = c(b, i); n <= m; n++) { const t = clamp(((n + 0.25) * TAU - 0.7 * i) / 2.3 - u, a, b), p = BT.pose(i, t); if (!p || p.act === 0 || p.act === 5 || p.br > 0) continue; const { x, y } = p, q = BT.pose(i, t + 0.1); if (q && Math.hypot(q.x - x, q.y - y) > 0.15) o.push({ t, i, x, y }); } return o; };
 // 어느 장면에서 어떤 소리가 언제 나는가. 표는 이것 하나다. [소리, 장면, (a, b, 장면) 사이에 나는 것들]
 const SCORE = [
   ['sea', /./, (a) => [{ t: a, v: BT.current(a) }]],
