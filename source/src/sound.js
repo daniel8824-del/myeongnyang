@@ -45,6 +45,8 @@ function open() { ctx = new (window.AudioContext || window.webkitAudioContext)()
   sea = ctx.createGain(); sea.gain.value = 0; sea.connect(main); newBus(); }
 /** 나던 총통, 북, 나팔, 노 소리를 거둔다 */
 function cut(sec) { if (!voices.length) return; const b = bus; glide(b.gain, 0, sec); setTimeout(() => b.disconnect(), sec * 2e3); newBus(); }
+/** 값을 바꿔 보는 화면으로 갈 때: 나던 전투 소리만 거두고 바다는 둔다 */
+export const hush = () => cut(0.25);
 /** 물살 v(m/s)에 맞춘 바다 소리 */
 export function swell(v) { v = Math.min(4, Math.abs(v)); if (!on || Math.abs(v - seaV) < 0.05) return; seaV = v; glide(sea.gain, 0.075 * (0.5 + v / 8), 2); }
 function sing(e, cam, wait) { const K = KIND[e.k], B = K.b[Math.floor(e.t * 97 + e.i) % K.z.length]; if (!B) return; const c = cam.position, m = cam.matrixWorld.elements, X = e.x - c.x, Y = 4 - c.y, Z = -e.y - c.z, d = Math.hypot(X, Y, Z); if (d > K.far) return; const t = ctx.currentTime + wait, g = K.g * (e.v || 1) * (250 / (250 + d)), at = (v) => v.g * ex(-Math.max(0, t - v.t) / K.tau); voices = voices.filter((v) => v.end > t);

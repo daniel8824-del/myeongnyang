@@ -55,6 +55,8 @@ body[data-mode=lab] #tags .pl{background:rgba(9,15,19,.66);border-radius:5px;pad
 @media(max-height:560px) and (min-aspect-ratio:9/10){#vig{height:70vh}#osm{left:18px;top:44px}body[data-mode=lab] #osm{right:18px;bottom:54px;top:auto;left:auto}#key{right:18px;bottom:12px}}
 /* 12-27: 소리 단추가 들어 도구 줄이 길어져, 좁은 화면에서는 보기 단추를 그 아래에 둔다 */
 @media(max-aspect-ratio:9/10){#views{top:76px}body:has(#ui.fold)[data-mode=lab] #osm{top:186px}}
+/* 세로 화면: 글판을 줄여 바다가 화면의 반은 보이게 한다. 때와 물살은 「옛 기록 보기」를 누르면 나온다 */
+@media(max-aspect-ratio:9/10){#cap{padding-top:30px}#cap .hd{gap:0 10px}#c-c{order:1}#cap h2{order:2;width:100%;font-size:19px}#c-x{min-height:0!important;font-size:15px;line-height:1.5;margin:3px 0 4px}#cap .s{font-size:11.5px}#cap:not(.more) #c-w,#cap:not(.more) #c-v{display:none}#c-s{font-size:11.5px!important}.ct{gap:2px 13px}.ct button{font-size:13.5px}.ct .n{font-size:11px;line-height:1.4}}@media(max-width:360px){#cap{padding-top:14px}#cap h2{font-size:17px}#c-x{font-size:14px;line-height:1.45}.ct{gap:0 11px}.ct button{font-size:13px;padding:4px 0}}
 </style></head>
 <body data-mode="battle" class="wait"><canvas id="v" aria-label="명량 해전의 배와 바다를 보여 주는 3차원 그림"></canvas><div id="vig"></div><div id="tags" aria-hidden="true"></div><div id="fade"></div>
 <div id="tabs"><button data-mode-btn="battle" aria-pressed="true">그날의 해전</button><button data-mode-btn="lab" aria-pressed="false">값을 바꿔 보기</button></div>
