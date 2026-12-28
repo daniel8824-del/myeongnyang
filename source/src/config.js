@@ -10,5 +10,6 @@ export const CONFIG = {
   // 물살(m/s). + 는 북서쪽(일본 함대를 밀어 줌), - 는 남동쪽(막아섬). 2011년 한 연구가 계산한 값을 논문 그림 3(c)에서 읽은 점. 사이는 직선으로 잇는다
   current: [[6.53, 0], [7, 0.7], [8, 2.2], [9, 3.4], [10.2, 4.1], [11, 3.2], [11.5, 2.1], [12, 0.8], [12.3, 0], [12.5, -0.5], [13, -1.6], [13.5, -2.3], [14, -2.7], [14.7, -2.8]],
 };
+export const STILL = 0.15; // 물살이 이보다 약하면(m/s) 멈춘 것으로 본다
 export const speed = (h) => { const a = CONFIG.current; let i = 0; while (i < a.length - 2 && a[i + 1][0] <= h) i++; const p = a[i], q = a[i + 1]; let t = Math.max(0, Math.min(1, (h - p[0]) / (q[0] - p[0]))); return p[1] + (q[1] - p[1]) * t; };
 export function calc(s) { const n = Math.max(1, Math.floor(s.width / (CONFIG.enemyShip.beam + s.gap))), front = Math.min(n, s.enemy); return { fit: n, abreast: front, waiting: s.enemy - front, current: speed(s.hour) }; }
