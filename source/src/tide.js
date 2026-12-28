@@ -1,13 +1,14 @@
 import { CONFIG as C, STILL, speed } from './config.js';
 import { landDist, flow } from './geo.js';
 import { IN } from './times.js';
-import { SC, N, NJ, current, pose, sceneAt } from './battle.js';
+import { SC, N, NJ, TOTAL, pose, sceneAt } from './battle.js';
 // 해전 장면(5~15번)의 물살: 바다 위 화살표의 자리와 작은 지도 아래의 물살 칸. 모두 시각 t 하나로 정해진다
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-// 장면 한가운데에서는 current 와 같고 그 사이는 곧게 잇는다. 그래서 10번 끝 무렵 물이 멈추었다가 11번에서 돌아선다. run 은 그때까지 물이 흘러간 양
-const MID = SC.filter((s) => IN.test(s.id)).map((s) => ({ t: s.t0 + s.dur / 2, v: current(s.t0), hour: Math.min(s.hour, C.hour.max) }));
-MID.forEach((m, i) => { const p = MID[i - 1]; m.run = p ? p.run + ((p.v + m.v) / 2) * (m.t - p.t) : 0; });
-export function tideAt(t) { if (!IN.test(SC[sceneAt(t)].id)) return null; const i = MID.findIndex((m) => m.t > t), b = MID[i < 0 ? MID.length - 1 : i], a = MID[i < 0 ? MID.length - 1 : Math.max(0, i - 1)], k = a === b ? 0 : (t - a.t) / (b.t - a.t), v = a.v + (b.v - a.v) * k; return { v, hour: a.hour + (b.hour - a.hour) * k, run: a.run + ((a.v + v) / 2) * (t - a.t) }; }
+// 때는 장면 한가운데의 햇빛 시각을 곧게 잇고, 물살은 그때의 speed 하나로 정한다(화살표, 곡선의 점, 말, 값을 바꿔 보기가 모두 같은 값). 10번 끝 무렵 물이 멈추었다가 11번에서 돌아선다. RUN 은 그때까지 물이 흘러간 양(0.1초 간격)
+const MID = SC.filter((s) => IN.test(s.id)).map((s) => ({ t: s.t0 + s.dur / 2, hour: Math.min(s.hour, C.hour.max) }));
+const hourAt = (t) => { const i = MID.findIndex((m) => m.t > t), b = MID[i < 0 ? MID.length - 1 : i], a = MID[i < 0 ? MID.length - 1 : Math.max(0, i - 1)]; return a.hour + (b.hour - a.hour) * (a === b ? 0 : (t - a.t) / (b.t - a.t)); };
+const T0 = SC.find((s) => IN.test(s.id)).t0, RUN = [0]; for (let i = 0; T0 + i * 0.1 < TOTAL; i++) RUN.push(RUN[i] + speed(hourAt(T0 + (i + 0.5) * 0.1)) * 0.1);
+export function tideAt(t) { if (!IN.test(SC[sceneAt(t)].id)) return null; const hour = hourAt(t), f = Math.max(0, (t - T0) * 10), j = Math.min(RUN.length - 2, f | 0); return { v: speed(hour), hour, run: RUN[j] + (RUN[j + 1] - RUN[j]) * (f - j) }; }
 export const say = (v) => (Math.abs(v) < STILL ? '거의 멈췄습니다' : v > 0 ? '일본 배를 밀어 줍니다' : '일본 배를 막아섭니다');
 // 화살표가 떠가는 길: 바다에 고르게 뿌린 점마다 물길을 따라 앞뒤로 이은 줄. 점의 차례는 앞에서 몇 개만 써도 고르게 퍼진다
 const LIFE = 220, STEP = 12, FAST = 5;
@@ -19,7 +20,7 @@ export function stream(t, cam, put) {
   PATH.forEach((p, i) => {
     const u = (((i * 0.618034 + (q.run * FAST) / LIFE) % 1) + 1) % 1, f = u * STEP * 2, j = Math.min(STEP * 2 - 1, f | 0) * 2, w = f - j / 2, x = p[j] + (p[j + 2] - p[j]) * w, y = p[j + 1] + (p[j + 3] - p[j + 1]) * w;
     const D = Math.hypot(x - cam.position.x, -y - cam.position.z, cam.position.y), far = D * (cam.aspect < 0.9 ? 0.55 : 1), share = (0.3 + 0.5 * Math.min(1, a / 4)) * Math.min(1, (400 / far) ** 2);
-    let k = smooth(0, 0.06, share - i / PATH.length) * smooth(70, 170, D) * Math.min(1, u * 8, (1 - u) * 8) * smooth(STILL, STILL + 0.25, a) * clamp(far / 410, 0.45, 2.6) * clamp((0.35 * D) / cam.position.y, 1, 1.9) * (0.6 + a * 0.17); if (k < 0.05) return;
+    let k = smooth(0, 0.06, share - i / PATH.length) * smooth(70, 170, D) * Math.min(1, u * 8, (1 - u) * 8) * smooth(STILL - 0.12, STILL + 0.15, a) * clamp(far / 410, 0.45, 2.6) * (cam.aspect < 0.9 ? 0.68 : 1) * clamp((0.35 * D) / cam.position.y, 1, 1.9) * (0.6 + a * 0.17); if (k < 0.05) return;
     const s = 1.5 + a * 0.6, L = 7 * k * (0.7 + s * 0.2); k *= smooth(-6 - L, -20 - L, landDist(x, y));
     let gap = 1e9; for (const b of S) { const X = x - b[0], Y = y - b[1]; if (X * X + Y * Y > 6400) continue; const m = clamp(X * b[2] + Y * b[3], -b[4], b[4]); gap = Math.min(gap, Math.hypot(X - b[2] * m, Y - b[3] * m) - b[5]); }
     k *= smooth(L, L + 10, gap); if (k < 0.05) return;
