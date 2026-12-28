@@ -22,9 +22,12 @@ SOFTWARE.
 
 ---
 
-source/src/terrain.data.js 와 그것이 든 sim.js 의 땅 모양은 OpenStreetMap 에서 가져와
+source/src/terrain.data.js 와 그것이 든 sim.js, story.js 의 땅 모양은 OpenStreetMap 에서 가져와
 자르고 다시 짠 것으로, MIT 가 아니라 ODbL 1.0 을 따른다. © OpenStreetMap contributors
 https://www.openstreetmap.org/copyright
 https://opendatacommons.org/licenses/odbl/1-0/
 
 three.js 는 LICENSE-three.txt 의 MIT 를 따른다.
+
+source/src/men.data.js 는 MakeHuman 기본 인체, source/src/wood.data.js 는 Poly Haven 「Rough Wood」(Rob Tuytel)
+에서 만든 것으로, 둘 다 CC0 1.0 이다. https://creativecommons.org/publicdomain/zero/1.0/
