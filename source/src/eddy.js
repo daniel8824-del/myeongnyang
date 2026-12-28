@@ -1,0 +1,10 @@
+import { flow, landDist } from './geo.js';
+import { U } from './world.js';
+// 소용돌이: 계산한 흐름에서 빠른 물과 느린 물이 맞닿아 도는 힘(와도)이 큰 곳에서 생겨 물을 따라 떠내려간다.
+// 생기는 곳과 도는 쪽은 계산한 흐름에서 왔고, 크기와 수와 수명은 짐작이다
+const N = 14, rnd = (n) => { const x = Math.sin(n * 91.3 + 17.7) * 43758.5; return x - Math.floor(x); };
+const seeds = (ebb) => { const o = [], e = 30, s = ebb ? -1 : 1; for (let y = -1500; y < 1500; y += 34) for (let x = -1300; x < 1300; x += 34) { if (landDist(x, y) > -28) continue; const v = flow(x, y, ebb), m = Math.hypot(v[0], v[1]); if (m < 0.22) continue; const c = ((flow(x + e, y, ebb)[1] - flow(x - e, y, ebb)[1] - flow(x, y + e, ebb)[0] + flow(x, y - e, ebb)[0]) / (2 * e)) * s; o.push([x, y, c, Math.abs(c) * (0.4 + m)]); }
+  o.sort((a, b) => b[3] - a[3]); const out = []; for (const q of o) { if (out.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 105)) continue; const path = [[q[0], q[1]]]; let [x, y] = q; for (let i = 0; i < 90; i++) { const v = flow(x, y, ebb); x += v[0] * s * 3; y += v[1] * s * 3; if (landDist(x, y) > -14) break; path.push([x, y]); } if (path.length > 24) out.push({ path, sg: Math.sign(q[2]) }); if (out.length > 41) break; } return out; };
+let SF, SE;
+/** 카메라가 보는 곳 가까이의 소용돌이만 골라 넘긴다 */
+export function eddies(cx, cy) { const v = U.uV.value, a = Math.abs(v), S = v < 0 ? (SE ??= seeds(true)) : (SF ??= seeds(false)), t = U.uT.value, W = []; if (a > 1) S.forEach((s, i) => { const life = 26 + 16 * rnd(i), ph = t / life + rnd(i + 9), k = ph - Math.floor(ph), n = Math.floor(ph), len = Math.min(s.path.length - 1.01, (k * life * a) / 3), j = len | 0, f = len - j, x = s.path[j][0] * (1 - f) + s.path[j + 1][0] * f, y = s.path[j][1] * (1 - f) + s.path[j + 1][1] * f, g = Math.sin(Math.PI * k) ** 0.7 * Math.min(1, (a - 1) / 1.6); W.push([Math.hypot(x - cx, y - cy), x + (rnd(n + i * 3) - 0.5) * 26, y + (rnd(n * 2 + i) - 0.5) * 26, (4.5 + 7 * rnd(i * 7 + n)) * (0.6 + 0.4 * k), s.sg * g]); }); W.sort((p, q) => p[0] - q[0]); U.uE.value.forEach((u, i) => (W[i] ? u.set(W[i][1], W[i][2], W[i][3], W[i][4]) : u.set(0, 0, 1, 0))); }

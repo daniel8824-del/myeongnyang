@@ -1,0 +1,10 @@
+// 배의 그늘(주변광 가림)을 꼭짓점마다 미리 계산한다. three-mesh-bvh(MIT)로 광선을 쏜다. 실행: node tools/ao.mjs (three-mesh-bvh 를 따로 설치)
+import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh'; import fs from 'node:fs';
+import { panokseon, sekibune } from '../src/ships.js';
+const N = 72, dirs = Array.from({ length: N }, (_, i) => { const y = 1 - (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), r * Math.sin(a), y]; });
+const bake = (g) => { const M = g.attributes.aM, idx = []; for (let i = 0; i < M.count; i += 3) if (!(M.getY(i) !== 0) || M.getZ(i) !== 0 && 0) idx.push(i, i + 1, i + 2);
+  const s = new THREE.BufferGeometry(); s.setAttribute('position', g.attributes.position.clone()); s.setIndex(idx); const b = new MeshBVH(s), P = g.attributes.position, Q = g.attributes.normal, o = Buffer.alloc(P.count), n = new THREE.Vector3(), t = new THREE.Vector3(), u = new THREE.Vector3(), d = new THREE.Vector3(), ray = new THREE.Ray(), seen = new Map();
+  for (let i = 0; i < P.count; i++) { n.fromBufferAttribute(Q, i).normalize(); const key = [P.getX(i), P.getY(i), P.getZ(i), n.x, n.y, n.z].map((v) => v.toFixed(2)).join(); let v = seen.get(key); if (v === undefined) { t.set(Math.abs(n.x) < 0.8 ? 1 : 0, Math.abs(n.x) < 0.8 ? 0 : 1, 0).cross(n).normalize(); u.crossVectors(n, t); let k = 0; for (const [x, y, z] of dirs) { d.set(0, 0, 0).addScaledVector(t, x).addScaledVector(u, y).addScaledVector(n, z); ray.origin.fromBufferAttribute(P, i).addScaledVector(n, 0.03).addScaledVector(d, 0.01); ray.direction.copy(d); const h = b.raycastFirst(ray, THREE.DoubleSide); k += h && h.distance < 5 ? (h.distance / 5) ** 0.7 : 1; } v = Math.round(255 * Math.min(1, 0.12 + 0.95 * (k / N))); seen.set(key, v); } o[i] = v; } return o.toString('base64'); };
+const out = { pk: panokseon(false), pl: panokseon(true), sk: sekibune(false), sl: sekibune(true) };
+for (const k in out) console.log(k, out[k].attributes.position.count);
+fs.writeFileSync(new URL('../src/ao.data.js', import.meta.url), Object.entries(out).map(([k, g]) => `export const ${k} = '${bake(g)}';`).join('\n') + '\n');
